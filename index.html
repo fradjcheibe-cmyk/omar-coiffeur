@@ -5,22 +5,85 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OMAR COIFFEUR</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111;color:white;font-family:Arial}
-header{text-align:center;padding:35px 15px;background:#202020;border-bottom:2px solid #c9a45c}
+
+body{
+ margin:0;
+ background:#111;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+
+header{
+ text-align:center;
+ padding:35px 15px;
+ background:#202020;
+ border-bottom:2px solid #c9a45c;
+}
+
 h1,h2{color:#d8b66d}
-main{max-width:500px;margin:25px auto;padding:15px}
-.card{background:#202020;padding:22px;border-radius:14px}
-label{display:block;margin-top:16px}
-input,select,button{width:100%;padding:14px;margin-top:8px;border-radius:8px;font-size:16px}
-input,select{background:#333;color:white;border:1px solid #777}
-button{background:#c9a45c;color:#111;border:0;font-weight:bold;margin-top:22px}
+
+header p{line-height:1.7}
+
+main{
+ max-width:500px;
+ margin:25px auto;
+ padding:15px;
+}
+
+.card{
+ background:#202020;
+ padding:22px;
+ border-radius:14px;
+ border:1px solid #444;
+}
+
+label{
+ display:block;
+ margin-top:16px;
+}
+
+input,select,button{
+ width:100%;
+ padding:14px;
+ margin-top:8px;
+ border-radius:8px;
+ font-size:16px;
+}
+
+input,select{
+ background:#333;
+ color:white;
+ border:1px solid #777;
+}
+
+button{
+ background:#c9a45c;
+ color:#111;
+ border:0;
+ font-weight:bold;
+ margin-top:22px;
+ cursor:pointer;
+}
+
 button:disabled{opacity:.5}
-#message{text-align:center;line-height:1.8}
-footer{text-align:center;color:#aaa;padding:20px}
+
+#message{
+ text-align:center;
+ line-height:1.8;
+ margin-top:15px;
+}
+
+footer{
+ text-align:center;
+ color:#aaa;
+ padding:20px;
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -31,6 +94,7 @@ footer{text-align:center;color:#aaa;padding:20px}
 
 <main>
 <div class="card">
+
 <h2>حجز موعد / Réservation</h2>
 
 <form id="bookingForm">
@@ -58,8 +122,12 @@ footer{text-align:center;color:#aaa;padding:20px}
 <option value="">اختر التاريخ أولاً</option>
 </select>
 
-<button id="submit" type="submit">تأكيد الحجز / Réserver</button>
-<p id="message"></p>
+<button id="submit" type="submit">
+تأكيد الحجز / Réserver
+</button>
+
+<p id="message" aria-live="polite"></p>
+
 </form>
 </div>
 </main>
@@ -67,29 +135,31 @@ footer{text-align:center;color:#aaa;padding:20px}
 <footer>© 2026 OMAR COIFFEUR</footer>
 
 <script type="module">
+
 import { initializeApp } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
- getFirestore, doc, runTransaction
+ getFirestore,
+ doc,
+ collection,
+ runTransaction,
+ serverTimestamp
 } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ضع إعدادات مشروعك الحقيقية هنا
-
 const firebaseConfig = {
-  apiKey: "AIzaSyDZYjEP8Epkvsm3oqtsuLXG5CA2XM--POA",
-  authDomain: "omar-coiffeur.firebaseapp.com",
-  projectId: "omar-coiffeur",
-  storageBucket: "omar-coiffeur.firebasestorage.app",
-  messagingSenderId: "249602145522",
-  appId: "1:249602145522:web:cc2ab77c049c765430646b",
-  measurementId: "G-HQF05MF0RQ"
+ apiKey: "AIzaSyDZYjEP8Epkvsm3oqtsuLXG5CA2XM--POA",
+ authDomain: "omar-coiffeur.firebaseapp.com",
+ projectId: "omar-coiffeur",
+ storageBucket: "omar-coiffeur.firebasestorage.app",
+ messagingSenderId: "249602145522",
+ appId: "1:249602145522:web:cc2ab77c049c765430646b",
+ measurementId: "G-HQF05MF0RQ"
 };
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-
 
 const form = document.getElementById("bookingForm");
 const dateInput = document.getElementById("date");
@@ -99,25 +169,48 @@ const submit = document.getElementById("submit");
 
 function today(){
  const d = new Date();
+
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
 dateInput.min = today();
 
 function loadTimes(){
- timeSelect.innerHTML = '<option value="">اختر الساعة</option>';
+
+ timeSelect.innerHTML =
+ '<option value="">اختر الساعة</option>';
+
  if(!dateInput.value) return;
 
- const day = new Date(dateInput.value+"T12:00:00").getDay();
+ const selectedDate = dateInput.value;
+ const day = new Date(selectedDate+"T12:00:00").getDay();
 
- if(dateInput.value < today() || day === 1){
-  timeSelect.innerHTML = '<option value="">لا توجد مواعيد</option>';
+ if(selectedDate < today() || day === 1){
+
+  timeSelect.innerHTML =
+  '<option value="">لا توجد مواعيد في هذا اليوم</option>';
+
   return;
  }
 
+ const now = new Date();
+
+ const currentTime =
+ String(now.getHours()).padStart(2,"0")+":"+
+ String(now.getMinutes()).padStart(2,"0");
+
  for(let h=9;h<20;h++){
+
   for(let m of [0,30]){
-   const t=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+
+   const t =
+   String(h).padStart(2,"0")+":"+
+   String(m).padStart(2,"0");
+
+   if(selectedDate === today() && t <= currentTime){
+    continue;
+   }
+
    timeSelect.add(new Option(t,t));
   }
  }
@@ -126,51 +219,133 @@ function loadTimes(){
 dateInput.addEventListener("change",loadTimes);
 
 form.addEventListener("submit",async(e)=>{
+
  e.preventDefault();
 
- const name=document.getElementById("name").value.trim();
- const phone=document.getElementById("phone").value.trim();
- const service=document.getElementById("service").value;
- const date=dateInput.value;
- const time=timeSelect.value;
+ const name =
+ document.getElementById("name").value.trim();
 
- if(!name || !phone || !service || !date || !time) return;
+ const phone =
+ document.getElementById("phone").value.trim();
 
- submit.disabled=true;
- message.textContent="جاري تسجيل الحجز...";
+ const service =
+ document.getElementById("service").value;
+
+ const date = dateInput.value;
+ const time = timeSelect.value;
+
+ if(!name || !phone || phone.length < 8 ||
+    !service || !date || !time){
+
+  message.textContent =
+  "يرجى التأكد من جميع المعلومات.";
+
+  return;
+ }
+
+ if(date < today()){
+  message.textContent =
+  "لا يمكن حجز تاريخ سابق.";
+  return;
+ }
+
+ if(new Date(date+"T12:00:00").getDay() === 1){
+  message.textContent =
+  "الصالون مغلق يوم الاثنين.";
+  return;
+ }
+
+ if(date === today()){
+
+  const now = new Date();
+
+  const currentTime =
+  String(now.getHours()).padStart(2,"0")+":"+
+  String(now.getMinutes()).padStart(2,"0");
+
+  if(time <= currentTime){
+   message.textContent =
+   "هذه الساعة قد مضت، اختر ساعة أخرى.";
+   return;
+  }
+ }
+
+ submit.disabled = true;
+ message.textContent = "جاري تسجيل الحجز...";
 
  try{
-  const slotId=date+"_"+time.replace(":","-");
-  const slotRef=doc(db,"bookedSlots",slotId);
+
+  const slotId =
+  date+"_"+time.replace(":","-");
+
+  const slotRef =
+  doc(db,"bookedSlots",slotId);
+
+  const bookingRef =
+  doc(collection(db,"bookings"));
 
   await runTransaction(db,async(transaction)=>{
-   const existing=await transaction.get(slotRef);
+
+   const existing =
+   await transaction.get(slotRef);
+
    if(existing.exists()){
     throw new Error("SLOT_TAKEN");
    }
 
    transaction.set(slotRef,{
-    name,phone,service,date,time,
-    status:"pending",
-    createdAt:new Date().toISOString()
+    date:date,
+    time:time,
+    status:"booked"
    });
+
+   transaction.set(bookingRef,{
+    slotId:slotId,
+    name:name,
+    phone:phone,
+    service:service,
+    date:date,
+    time:time,
+    status:"pending",
+    createdAt:serverTimestamp()
+   });
+
   });
 
-  message.textContent="تم تسجيل حجزك بنجاح! / Réservation confirmée.";
+  message.textContent =
+  "تم تسجيل حجزك بنجاح! / Réservation confirmée.";
+
   form.reset();
-  timeSelect.innerHTML='<option value="">اختر التاريخ أولاً</option>';
-  dateInput.min=today();
+
+  timeSelect.innerHTML =
+  '<option value="">اختر التاريخ أولاً</option>';
+
+  dateInput.min = today();
 
  }catch(error){
+
   console.error(error);
-  message.textContent=error.message==="SLOT_TAKEN"
-   ?"هذا الموعد محجوز، اختر ساعة أخرى."
-   :"حدث خطأ. تحقق من إعدادات Firebase وقواعد Firestore.";
+
+  if(error.message === "SLOT_TAKEN"){
+
+   message.textContent =
+   "هذا الموعد محجوز بالفعل، اختر ساعة أخرى.";
+
+  }else{
+
+   message.textContent =
+   "حدث خطأ في الحجز. تحقق من إعدادات Firebase وقواعد الحماية.";
+
+  }
 
  }finally{
-  submit.disabled=false;
+
+  submit.disabled = false;
+
  }
+
 });
+
 </script>
 </body>
 </html>
