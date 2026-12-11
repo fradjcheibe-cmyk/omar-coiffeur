@@ -76,17 +76,20 @@ import {
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ضع إعدادات مشروعك الحقيقية هنا
+
 const firebaseConfig = {
- apiKey: "YOUR_API_KEY",
- authDomain: "YOUR_AUTH_DOMAIN",
- projectId: "YOUR_PROJECT_ID",
- storageBucket: "YOUR_STORAGE_BUCKET",
- messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
- appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDZYjEP8Epkvsm3oqtsuLXG5CA2XM--POA",
+  authDomain: "omar-coiffeur.firebaseapp.com",
+  projectId: "omar-coiffeur",
+  storageBucket: "omar-coiffeur.firebasestorage.app",
+  messagingSenderId: "249602145522",
+  appId: "1:249602145522:web:cc2ab77c049c765430646b",
+  measurementId: "G-HQF05MF0RQ"
 };
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+
 
 const form = document.getElementById("bookingForm");
 const dateInput = document.getElementById("date");
