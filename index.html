@@ -6,138 +6,168 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OMAR COIFFEUR</title>
 <style>
-body {
-  margin: 0;
-  background: #111;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
-header {
-  background: #211b12;
-  padding: 35px 15px;
-  border-bottom: 2px solid #c9a45c;
-}
-.logo {
-  color: #d6b66d;
-  font-size: 45px;
-  font-weight: bold;
-}
-h1 { color: #e1c47d; }
-main {
-  max-width: 450px;
-  margin: 25px auto;
-  padding: 20px;
-}
-.card {
-  background: #222;
-  padding: 20px;
-  border-radius: 15px;
-}
-input, select, button {
-  width: 100%;
-  padding: 13px;
-  margin: 9px 0;
-  border-radius: 8px;
-  box-sizing: border-box;
-  font-size: 16px;
-}
-button {
-  background: #d1ad63;
-  border: none;
-  font-weight: bold;
-}
-label { display: block; text-align: right; }
-.info {
-  color: #d1ad63;
-  margin-top: 25px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:white;font-family:Arial}
+header{text-align:center;padding:35px 15px;background:#202020;border-bottom:2px solid #c9a45c}
+h1,h2{color:#d8b66d}
+main{max-width:500px;margin:25px auto;padding:15px}
+.card{background:#202020;padding:22px;border-radius:14px}
+label{display:block;margin-top:16px}
+input,select,button{width:100%;padding:14px;margin-top:8px;border-radius:8px;font-size:16px}
+input,select{background:#333;color:white;border:1px solid #777}
+button{background:#c9a45c;color:#111;border:0;font-weight:bold;margin-top:22px}
+button:disabled{opacity:.5}
+#message{text-align:center;line-height:1.8}
+footer{text-align:center;color:#aaa;padding:20px}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">OC</div>
-  <h1>OMAR COIFFEUR</h1>
-  <p>مرحبا بكم في صالون عمر</p>
+<h1>OMAR COIFFEUR</h1>
+<p>Votre élégance, notre passion</p>
+<p>مرحبا بكم في صالون عمر للحلاقة</p>
 </header>
 
 <main>
-  <div class="card">
-    <h2>احجز موعدك الآن</h2>
+<div class="card">
+<h2>حجز موعد / Réservation</h2>
 
-    <form id="booking">
-      <label>الاسم الكامل</label>
-      <input id="name" required placeholder="اسمك">
+<form id="bookingForm">
 
-      <label>رقم الهاتف</label>
-      <input id="phone" required type="tel"
-      placeholder="رقم هاتفك">
+<label>الاسم الكامل / Nom</label>
+<input id="name" required maxlength="80">
 
-      <label>نوع الحلاقة</label>
-      <select id="service">
-        <option value="30">حلاقة الشعر - 30 دقيقة</option>
-        <option value="45">الشعر واللحية - 45 دقيقة</option>
-        <option value="15">اللحية فقط - 15 دقيقة</option>
-      </select>
+<label>رقم الهاتف / Téléphone</label>
+<input id="phone" type="tel" required maxlength="20">
 
-      <label>تاريخ الموعد</label>
-      <input id="date" type="date" required>
+<label>الخدمة / Service</label>
+<select id="service" required>
+<option value="">اختر الخدمة</option>
+<option value="Coupe">Coupe</option>
+<option value="Barbe">Barbe</option>
+<option value="Coupe + Barbe">Coupe + Barbe</option>
+<option value="Enfant">Coupe enfant</option>
+</select>
 
-      <label>الساعة</label>
-      <select id="time" required>
-        <option value="">اختر التاريخ أولاً</option>
-      </select>
+<label>التاريخ / Date</label>
+<input id="date" type="date" required>
 
-      <button type="submit">تأكيد الحجز</button>
-    </form>
+<label>الساعة / Heure</label>
+<select id="time" required>
+<option value="">اختر التاريخ أولاً</option>
+</select>
 
-    <p id="result" class="info"></p>
-  </div>
-
-  <div class="info">
-    <p>الثلاثاء إلى الأحد: 09:00 - 20:00</p>
-    <p>الاثنين: مغلق</p>
-    <p>للاتصال: 28 680 408</p>
-  </div>
+<button id="submit" type="submit">تأكيد الحجز / Réserver</button>
+<p id="message"></p>
+</form>
+</div>
 </main>
 
-<script>
+<footer>© 2026 OMAR COIFFEUR</footer>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+ getFirestore, doc, runTransaction
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ضع إعدادات مشروعك الحقيقية هنا
+const firebaseConfig = {
+ apiKey: "YOUR_API_KEY",
+ authDomain: "YOUR_AUTH_DOMAIN",
+ projectId: "YOUR_PROJECT_ID",
+ storageBucket: "YOUR_STORAGE_BUCKET",
+ messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+ appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const form = document.getElementById("bookingForm");
 const dateInput = document.getElementById("date");
 const timeSelect = document.getElementById("time");
-const service = document.getElementById("service");
+const message = document.getElementById("message");
+const submit = document.getElementById("submit");
 
-dateInput.min = new Date().toLocaleDateString("en-CA");
+function today(){
+ const d = new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
 
-dateInput.onchange = function() {
-  timeSelect.innerHTML = "";
-  const d = new Date(this.value + "T12:00:00");
+dateInput.min = today();
 
-  if (d.getDay() === 1) {
-    timeSelect.add(new Option("الصالون مغلق يوم الاثنين", ""));
-    return;
+function loadTimes(){
+ timeSelect.innerHTML = '<option value="">اختر الساعة</option>';
+ if(!dateInput.value) return;
+
+ const day = new Date(dateInput.value+"T12:00:00").getDay();
+
+ if(dateInput.value < today() || day === 1){
+  timeSelect.innerHTML = '<option value="">لا توجد مواعيد</option>';
+  return;
+ }
+
+ for(let h=9;h<20;h++){
+  for(let m of [0,30]){
+   const t=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+   timeSelect.add(new Option(t,t));
   }
+ }
+}
 
-  for (let h = 9; h < 20; h++) {
-    for (let m of [0, 15, 30, 45]) {
-      const total = h * 60 + m;
-      if (total + Number(service.value) > 1200) continue;
+dateInput.addEventListener("change",loadTimes);
 
-      const hour = String(h).padStart(2,"0");
-      const minute = String(m).padStart(2,"0");
-      timeSelect.add(new Option(hour + ":" + minute, hour + ":" + minute));
-    }
-  }
-};
+form.addEventListener("submit",async(e)=>{
+ e.preventDefault();
 
-service.onchange = () => dateInput.onchange();
+ const name=document.getElementById("name").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const service=document.getElementById("service").value;
+ const date=dateInput.value;
+ const time=timeSelect.value;
 
-document.getElementById("booking").onsubmit = function(e) {
-  e.preventDefault();
-  document.getElementById("result").textContent =
-    "تم إدخال بيانات الحجز. يجب ربط قاعدة البيانات لتأكيد الموعد.";
-};
+ if(!name || !phone || !service || !date || !time) return;
+
+ submit.disabled=true;
+ message.textContent="جاري تسجيل الحجز...";
+
+ try{
+  const slotId=date+"_"+time.replace(":","-");
+  const slotRef=doc(db,"bookedSlots",slotId);
+
+  await runTransaction(db,async(transaction)=>{
+   const existing=await transaction.get(slotRef);
+   if(existing.exists()){
+    throw new Error("SLOT_TAKEN");
+   }
+
+   transaction.set(slotRef,{
+    name,phone,service,date,time,
+    status:"pending",
+    createdAt:new Date().toISOString()
+   });
+  });
+
+  message.textContent="تم تسجيل حجزك بنجاح! / Réservation confirmée.";
+  form.reset();
+  timeSelect.innerHTML='<option value="">اختر التاريخ أولاً</option>';
+  dateInput.min=today();
+
+ }catch(error){
+  console.error(error);
+  message.textContent=error.message==="SLOT_TAKEN"
+   ?"هذا الموعد محجوز، اختر ساعة أخرى."
+   :"حدث خطأ. تحقق من إعدادات Firebase وقواعد Firestore.";
+
+ }finally{
+  submit.disabled=false;
+ }
+});
 </script>
-
 </body>
 </html>
